@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RBX Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;font-family:Inter,Segoe UI,Arial,sans-serif}
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#0b1220,#020617);
+  color:#fff;
+}
+
+/* ANIMATIONS */
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* LOADING OVERLAY */
+#loading{
+  position:fixed;
+  inset:0;
+  background:#020617;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  visibility:hidden;
+  z-index:99;
+}
+.loader{
+  width:46px;
+  height:46px;
+  border:4px solid #1e293b;
+  border-top-color:#22c55e;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+#loading p{
+  margin-top:14px;
+  font-size:13px;
+  color:#9ca3af;
+}
+
+/* MAIN CARD */
+main{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.card{
+  width:360px;
+  background:rgba(8,8,8,.96);
+  border-radius:22px;
+  padding:26px;
+  box-shadow:0 35px 90px rgba(0,0,0,.9);
+  animation:pop .5s ease;
+}
+h1{
+  margin:0;
+  text-align:center;
+  color:#22c55e;
+}
+.sub{
+  text-align:center;
+  font-size:13px;
+  color:#9ca3af;
+  margin-bottom:18px;
+}
+label{
+  font-size:13px;
+  color:#9ca3af;
+}
+input{
+  width:100%;
+  padding:12px;
+  margin:8px 0 16px;
+  border:none;
+  border-radius:12px;
+  background:#020617;
+  color:#fff;
+  font-size:15px;
+}
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  font-size:17px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+button:hover{filter:brightness(1.1)}
+button:active{transform:scale(.96)}
+
+.hidden{display:none}
+
+/* AMOUNT */
+.amount{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  margin:12px 0;
+}
+.amount button{
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  font-size:22px;
+  font-weight:900;
+}
+.amount input{
+  text-align:center;
+  font-size:18px;
+  font-weight:900;
+}
+
+/* PRICE */
+.price{
+  font-size:24px;
+  color:#22c55e;
+  margin:16px 0;
+  animation:pulse .3s;
+}
+
+/* STATS */
+.stats{
+  display:flex;
+  gap:10px;
+  margin:14px 0;
+}
+.stat{
+  flex:1;
+  background:#020617;
+  border-radius:14px;
+  padding:10px;
+  text-align:center;
+  animation:slideUp .4s ease;
+}
+.stat .num{
+  font-size:18px;
+  font-weight:900;
+  color:#22c55e;
+}
+.stat .label{
+  font-size:11px;
+  color:#9ca3af;
+}
+
+/* DELIVERY */
+.delivery{
+  margin-top:14px;
+  background:#020617;
+  border-radius:14px;
+  padding:14px;
+  animation:slideUp .4s ease;
+}
+.delivery h3{
+  margin:0 0 8px;
+  font-size:14px;
+  color:#22c55e;
+}
+.delivery li{
+  font-size:12px;
+  color:#cbd5f5;
+  margin-bottom:6px;
+}
+
+/* FOOTER */
+footer{
+  position:fixed;
+  bottom:10px;
+  width:100%;
+  text-align:center;
+  font-size:11px;
+  color:#64748b;
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+  <div class="loader"></div>
+  <p id="loadText">Searching for user…</p>
+</div>
+
+<main>
+  <div class="card">
+
+    <!-- STEP 1 -->
+    <div id="step1">
+      <h1>RBX STORE</h1>
+      <div class="sub">Enter your Roblox username</div>
+      <label>Username</label>
+      <input id="username" placeholder="Username">
+      <button onclick="searchUser()">Enter</button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step2" class="hidden">
+      <h1>Confirm Order</h1>
+      <div class="sub">Player: <b id="playerName"></b></div>
+
+      <label>Robux Amount</label>
+      <div class="amount">
+        <button onclick="change(-1000)">−</button>
+        <input id="robux" value="5000" readonly>
+        <button onclick="change(1000)">+</button>
+      </div>
+
+      <div class="price">$<span id="price">5</span> USD</div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="num" id="stock">—</div>
+          <div class="label">Robux Stock</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="visits">—</div>
+          <div class="label">Website Visits</div>
+        </div>
+      </div>
+
+      <div class="delivery">
+        <h3>Delivery Method</h3>
+        <ul>
+          <li>No password required</li>
+          <li>Delivery via Group Funds</li>
+          <li>Join group: <b>Pawan’s Fans</b></li>
+          <li>Robux sent after payment</li>
+        </ul>
+      </div>
+
+      <button onclick="payNow()">Pay Now</button>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  © 2026 RBX Store • Not affiliated with Roblox
+</footer>
+
+<script>
+const rate = 1000;
+const loading = document.getElementById("loading");
+const loadText = document.getElementById("loadText");
+
+/* VISITS */
+let visits = localStorage.getItem("rbx_visits");
+visits = visits ? parseInt(visits)+1 : Math.floor(Math.random()*300)+200;
+localStorage.setItem("rbx_visits",visits);
+
+/* STOCK */
+let stock = Math.floor(Math.random()*40000)+10000;
+document.getElementById("stock").innerText = stock.toLocaleString();
+document.getElementById("visits").innerText = visits;
+
+setInterval(()=>{
+  stock = Math.max(5000, stock - Math.floor(Math.random()*500));
+  document.getElementById("stock").innerText = stock.toLocaleString();
+},5000);
+
+function showLoad(text){
+  loadText.innerText = text;
+  loading.style.visibility = "visible";
+}
+function hideLoad(){
+  loading.style.visibility = "hidden";
+}
+
+function searchUser(){
+  const u = username.value.trim();
+  if(!u) return;
+  showLoad("Searching for user…");
+  setTimeout(()=>{
+    showLoad("Confirming player…");
+  },700);
+  setTimeout(()=>{
+    hideLoad();
+    playerName.innerText = u;
+    step1.classList.add("hidden");
+    step2.classList.remove("hidden");
+  },1400);
+}
+
+function change(v){
+  let r = robux;
+  let n = parseInt(r.value)+v;
+  if(n < 1000) return;
+  r.value = n;
+  price.innerText = n / rate;
+  price.style.animation="pulse .3s";
+}
+
+function payNow(){
+  const amt = price.innerText;
+  showLoad("Redirecting to payment…");
+  setTimeout(()=>{
+    window.open("https://www.paypal.me/pawanjangid372/" + amt,"_blank");
+    hideLoad();
+  },900);
+}
+</script>
+
+</body>
+</html>
